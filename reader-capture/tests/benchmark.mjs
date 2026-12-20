@@ -43,7 +43,7 @@ async function measure(label,directory){
     await viewer.bringToFront();await panel.waitForFunction(()=>!document.getElementById('capture').disabled);
     const click=async id=>panel.evaluate(id=>document.getElementById(id).click(),id);
     const settled=async()=>{await panel.waitForFunction(()=>!document.getElementById('capture').disabled,{}, {timeout:120000});assert.equal(await panel.locator('#errorDetails').isVisible(),false,await panel.locator('#errorText').textContent());};
-    await click('detect');await settled();await panel.locator('#walkCount').fill('3');await panel.locator('#walkStep').fill('140');
+    await panel.evaluate(()=>document.querySelector('[data-mode="captureMode"]')?.click());await click('detect');await settled();await panel.locator('#walkCount').fill('3');await panel.locator('#walkStep').fill('140');
     // Default 450ms is the same setting in both versions. The 0.4 fast path
     // treats it as a stability deadline; 0.3 sleeps for all 450ms each time.
     await viewer.bringToFront();const popupEvent=context.waitForEvent('page',{timeout:120000}),start=performance.now();await click('scanStart');await settled();

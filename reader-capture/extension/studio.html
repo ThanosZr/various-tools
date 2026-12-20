@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReaderCapture · Εργαστήριο PDF</title><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><div class="brand"><b>R</b> ReaderCapture <small>0.5.0</small></div>
+<button id="add">＋ Προσθήκη PDF</button><input type="file" id="files" accept=".pdf,application/pdf" multiple hidden>
+<div class="spacer"></div><button id="undo">↶ Αναίρεση</button><button id="redo">↷</button>
+<input id="name" aria-label="Όνομα αρχείου" value="Έγγραφο" maxlength="100"><button id="export" class="primary">Αποθήκευση PDF</button></header>
+<main>
+<aside class="left"><h2>Σελίδες <span id="count">0</span></h2>
+<p>Σύρε για ταξινόμηση ή χρησιμοποίησε τα βέλη.</p>
+<div class="row"><button id="up">↑ Πάνω</button><button id="down">↓ Κάτω</button></div><div id="list"></div></aside>
+<section class="center">
+<div id="status" role="status">Διάλεξε PDF ή σύρε αρχεία στο παράθυρο.</div>
+<div class="canvasArea" id="area">
+<button id="empty"><strong>Άνοιξε ένα ή περισσότερα PDF</strong>Σύρε τα εδώ ή κάνε κλικ για επιλογή.<br>Η επεξεργασία γίνεται στον υπολογιστή σου.</button>
+<div id="sheet" hidden><canvas id="canvas"></canvas><div id="cropRect" hidden></div></div></div>
+<div class="bar"><button id="prev" title="Προηγούμενη">←</button><span id="pos">—</span><button id="next" title="Επόμενη">→</button>
+<select id="zoom" aria-label="Μεγέθυνση"><option value="fit">Προσαρμογή</option><option value="width">Πλάτος</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+<span id="size"></span></div></section>
+<aside class="right">
+<h2>Εφαρμογή σε</h2><select id="scope"><option value="all">Όλες τις σελίδες</option><option value="one">Τρέχουσα σελίδα</option><option value="range">Εύρος σελίδων</option><option value="odd">Μονές σελίδες</option><option value="even">Ζυγές σελίδες</option></select>
+<input id="range" placeholder="1-3, 5, 8-10" aria-label="Εύρος" hidden>
+<h2>Ύψος σελίδας</h2><div class="row"><input id="height" type="number" min="5" max="3000" step="0.1" placeholder="Αρχικό" aria-label="Ύψος σε χιλιοστά"><span>mm</span><button id="applyHeight" class="accent">Εφαρμογή</button></div>
+<div class="row"><button data-mm="297">297 mm</button><button data-mm="210">210 mm</button><button data-mm="">Αρχικό</button></div><p>Το πλάτος προσαρμόζεται αναλογικά.</p>
+<h2>Περικοπή</h2><p>Σύρε πλαίσιο στη σελίδα ή γράψε περιθώρια σε %. Η περικοπή κρύβει περιεχόμενο, δεν το διαγράφει με ασφάλεια.</p>
+<div class="grid"><label>Πάνω<input id="c0" type="number" value="0" min="0" max="99" step="0.1"></label><label>Δεξιά<input id="c1" type="number" value="0" min="0" max="99" step="0.1"></label><label>Κάτω<input id="c2" type="number" value="0" min="0" max="99" step="0.1"></label><label>Αριστερά<input id="c3" type="number" value="0" min="0" max="99" step="0.1"></label></div>
+<div class="row"><button id="resetCrop">Μηδενισμός</button><button class="accent" id="crop">Εφαρμογή</button></div>
+<h2>Οργάνωση</h2>
+<div class="row"><button id="turn">↻ 90°</button><button id="duplicate">Αντίγραφο</button><button id="remove" class="red">Αφαίρεση</button></div>
+<div class="row"><button id="keep">Κράτησε μόνο την επιλογή</button></div>
+<p>Με εύρος π.χ. 5-2, 1 αλλάζεις και τη σειρά. Η αποθήκευση περιλαμβάνει όλη τη λίστα.</p>
+<details><summary>Αναγνώριση κειμένου · OCR</summary>
+<p>Για σαρώσεις. Εξάγει νέο PDF με εικόνα και επίπεδο αναζήτησης για την επιλογή. Οι γλώσσες περιλαμβάνονται στην επέκταση. Δεν απαιτείται σύνδεση.</p>
+<select id="lang"><option value="eng">English</option><option value="ell+eng">Ελληνικά + English</option><option value="chi_sim+eng">中文 + English</option></select>
+<div class="row"><button id="ocr">Δημιουργία PDF με OCR</button><button id="stop" hidden>Στοπ</button></div></details>
+<p>Για το πρωτότυπο αρχείο με τυχόν υπογραφές, σελιδοδείκτες ή φόρμες χρησιμοποίησε την αυτούσια αποθήκευση από το πάνελ.</p>
+</aside></main>
+<script src="vendor/pdf-lib.js"></script><script type="module" src="studio.js"></script>
+</body></html>

@@ -15,3 +15,19 @@ footer{text-align:center;font-size:11px;line-height:1.7;color:#7a8792;padding:4p
 dialog{border:1px solid #bccad5;border-radius:4px;padding:18px;background:#fff;color:var(--text);max-width:96vw;max-height:94vh;width:650px;overflow:auto}dialog::backdrop{background:#24374d66}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.editor-head h2{font-size:16px;font-weight:600}#editStage{position:relative;touch-action:none;line-height:0;margin:14px 0;user-select:none}#editImage{width:100%;max-height:none;display:block;cursor:crosshair;-webkit-user-drag:none}#cropBox{position:absolute;border:2px solid #159061;background:#30a8751a;pointer-events:none}
 #errorDetails{margin:0 0 14px;padding:10px 12px;border:1px solid #dfbdc3;border-radius:2px;background:#fff8f8}#errorText{max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 Consolas,monospace;color:#842b35}[hidden]{display:none!important}
 @media(min-width:600px){main{padding:20px}.pages{max-height:600px}}
+
+[hidden]{display:none!important}
+#modes{display:flex;gap:3px;margin:15px 0 -7px;padding:4px;background:#edf2f7;border-radius:9px}
+#modes button{flex:1;padding:7px 4px;white-space:nowrap;border:0;background:transparent;color:#556780;font-weight:600;min-width:0;font-size:13px;border-radius:6px}
+#modes button:last-child{flex:1.75}
+#modes [aria-pressed=true]{color:#145486;background:white;box-shadow:0 1px 5px #25466620}
+.tool h2{margin:0;font-size:17px}
+#report{white-space:pre-line;line-height:1.65;margin:10px 0;font-size:13px}
+#sources{max-height:300px;overflow:auto}
+.src{display:flex;margin:0;padding:9px 2px;gap:8px;align-items:center;border-top:1px solid #dee5ec}
+.src label{flex:1;overflow-wrap:anywhere;cursor:pointer;margin:0}
+.src a{color:#1769a5;text-decoration:none}
+button.big{margin-top:5px}
+#pdfMode,#htmlMode,#studioMode,.connection{border-radius:8px}
+#source{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tool details{margin-top:12px}

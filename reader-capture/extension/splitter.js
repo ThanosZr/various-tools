@@ -1,3 +1,4 @@
+import {studio} from './lib/jobs.js';
 import {getScan,getTile,putScan} from './lib/scan-store.js';
 import {normalizeCuts,regularCuts,splitRanges,renderScanRegion,makeLongPNG} from './lib/split.js';
 import {makePDF} from './lib/pdf.js';
@@ -10,7 +11,7 @@ let scan,cuts=[],scale=1,busy=false,stopped=false,drag=null,history=[],urls=[],o
 const excluded=new Set(),mb=n=>(n/1048576).toFixed(2)+' MB';
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error);}
 function check(){if(stopped)throw new Error('Η εξαγωγή διακόπηκε. Η ενιαία εικόνα διατηρήθηκε.');}
-function remember(){history.push([...cuts]);if(history.length>40)history.shift();}
+function remember(){history.push({cuts:[...cuts],height:$('pageHeight').value,gap:$('pageGap').value,skip:[...excluded]});if(history.length>40)history.shift();}
 function settings(){return {trimTop:Number($('trimTop').value)||0,trimBottom:Number($('trimBottom').value)||0,maxHeight:Number($('pageHeight').value)||0,excluded:[...excluded]};}
 function ranges(){return splitRanges(cuts,scan.savedHeight,settings());}
 function config(type='image/jpeg'){return {maxWidth:Number($('maxWidth').value)||0,quality:Number($('quality').value)/100,grayscale:$('grayscale').checked,type};}
@@ -44,14 +45,17 @@ $('exportPdf').addEventListener('click',()=>action(async()=>{await persist();con
 $('exportZip').addEventListener('click',()=>action(async()=>{await persist();const pages=await renderPages('image/png'),blob=await makeZIP(pages.map((p,i)=>({name:String(i+1).padStart(4,'0')+'.png',blob:p.blob})));check();await download(blob,'.zip');status(`Εικόνες PNG έτοιμες · ${mb(blob.size)}.`);}));
 $('exportPng').addEventListener('click',()=>action(async()=>{const blob=await makeLongPNG(scan,getTile,{checkStop:check,onProgress:f=>{$('progress').value=f;status('Εξαγωγή ολόκληρης της εικόνας… '+Math.round(f*100)+'%');}});check();await download(blob,'.png');status(`Ενιαίο PNG · ${scan.width} × ${scan.savedHeight} px · ${mb(blob.size)}.`);}));
 $('addCollection').addEventListener('click',()=>action(async()=>{await persist();const list=await renderPages('image/png'),old=await allPages();let order=old.length?Math.max(...old.map(p=>p.order))+1:0;for(let i=0;i<list.length;i++){check();const im=list[i],p={...im,id:crypto.randomUUID(),order:order++,label:String(i+1),rotation:0,crop:null,sourceUrl:scan.sourceUrl,sourceTitle:scan.title,created:new Date().toISOString(),snippet:false};p.hash=await hashBlob(p.blob);p.thumbnail=await thumb(p);await putPage(p);}await chrome.runtime.sendMessage({type:'scan-pages-added'}).catch(()=>{});status(`Προστέθηκαν ${list.length} σελίδες στη συλλογή.`);}));
-$('regular').addEventListener('click',()=>{try{remember();const height=Number($('pageHeight').value),gap=Number($('pageGap').value)||0;cuts=regularCuts(scan.savedHeight,height+gap,Number($('firstOffset').value)||0);excluded.clear();renderLines();scheduleSave();}catch(e){status(e.message,true);}});
+$('studio').onclick=()=>action(async()=>{await persist();const pages=await renderPages(),blob=await makePDF(pages,{title:$('title').value,size:$('paper').value});check();await studio([{blob,name:safeName($('title').value)+'.pdf'}])});
+for(const key of ['less','more','a4ratio'])$(key).onclick=()=>{remember();$('pageHeight').value=key==='a4ratio'?Math.round(scan.width*297/210):Math.max(10,Number($('pageHeight').value||scan.pageHeight)+(key==='more'?10:-10));applySplit(false)};
+$('regular').onclick=()=>applySplit(true);
+function applySplit(save){try{if(save)remember();const height=Number($('pageHeight').value),gap=Number($('pageGap').value)||0;if(height<0||gap<0)throw Error('Χρειάζονται μη αρνητικά ύψη και διάκενα.');if($('splitMode').value==='fixed'&&height){cuts=regularCuts(scan.savedHeight,height+gap,Number($('firstOffset').value)||0);excluded.clear()}renderLines();scheduleSave();}catch(e){status(e.message,true);}}
 $('detectGaps').addEventListener('click',()=>action(async()=>{
   const desired=Number($('pageHeight').value)+(Number($('pageGap').value)||0);if(!Number.isFinite(desired)||desired<10)throw new Error('Όρισε πρώτα ύψος σελίδας τουλάχιστον 10 px.');if(scan.savedHeight/desired>1000)throw new Error('Αύξησε το ύψος: όριο 1000 σελίδες.');
   const whitespace=[];let first=null,last=-100;for(const t of scan.tiles){check();const stored=await getTile(t.id),im=await createImageBitmap(stored.blob);try{const c=document.createElement('canvas');c.width=100;c.height=t.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0,100,t.height);const pixels=ctx.getImageData(0,0,100,t.height).data;for(let y=0;y<t.height;y+=3){let light=0;for(let x=3;x<97;x++){const k=(y*100+x)*4;if(pixels[k]>238&&pixels[k+1]>238&&pixels[k+2]>238)light++;}const row=t.y+y;if(light>=91){if(first===null||row-last>6)first=row;last=row;}else if(first!==null){if(last-first>=9)whitespace.push((first+last)/2);first=null;}}c.width=c.height=1;}finally{im.close();}}
   const proposed=[];for(let y=desired;y<scan.savedHeight;y+=desired){const nearest=whitespace.filter(p=>Math.abs(p-y)<desired*.2).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];proposed.push(nearest??y);}remember();cuts=normalizeCuts(proposed,scan.savedHeight);renderLines();scheduleSave();status('Προτάθηκαν γραμμές κοντά σε κενές περιοχές. Έλεγξέ τις πριν την εξαγωγή.');
 }));
 $('clearCuts').addEventListener('click',()=>{remember();cuts=[0,scan.savedHeight];$('pageHeight').value=0;excluded.clear();renderLines();scheduleSave();});
-$('undo').addEventListener('click',()=>{if(history.length){cuts=history.pop();renderLines();scheduleSave();}});
+$('undo').addEventListener('click',()=>{if(history.length){const old=history.pop();cuts=old.cuts;$('pageHeight').value=old.height;$('pageGap').value=old.gap;excluded.clear();old.skip.forEach(i=>excluded.add(i));renderLines();scheduleSave();}});
 $('stop').addEventListener('click',()=>stopped=true);
 $('zoom').addEventListener('change',renderPreview);window.addEventListener('resize',()=>{if(scan&&$('zoom').value==='fit')renderPreview();});
 for(const id of ['trimTop','trimBottom','pageHeight'])$(id).addEventListener('change',()=>{renderLines();scheduleSave();});

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION='0.4.1', SLOT='__readerCaptureController';
+  const VERSION='0.5.0', SLOT='__readerCaptureController';
   try { globalThis[SLOT]?.dispose(); } catch {}
   const removers=[];
   let model=null,view=null,mode='idle',gesture=null,gapPoint=null,capture=null,run=null,strip=null,walk=null,raf=0,lastTick=0,pickerOptions={},notifyTimer=0;
@@ -88,21 +88,26 @@
   function point(e,root){const o=origin(root);return {x:e.clientX-o.x+root.scrollLeft,y:e.clientY-o.y+root.scrollTop};}
   function scroll(root,left,top){root.scrollTo({left,top,behavior:'instant'});}
   function under(x,y){if(view)view.host.style.setProperty('display','none','important');let el;try{el=document.elementFromPoint(x,y);}finally{if(view)view.host.style.removeProperty('display');}return el;}
-  const PAGE_SELECTOR='[data-page-number],[data-page-no],[data-page-index],.page,.pdf-page,.pdfPage,.document-page,.document_page,.pf,.slide';
+  const PAGE_SELECTOR='[data-page-number],[data-page-no],[data-page-index],.page,.pdf-page,.pdfPage,.document-page,.document_page,.pf,.slide,.outer_page,.page_view,.page-view,.pagebox,.reader-page,.reader_page,.page-wrap,[id^="pageContainer"],[id^="outer_page_"]';
   function candidates(){
+    const hint=(document.body?.innerText||'').slice(0,8000);
+    if(/请完成滑动验证|完成验证后继续阅读|请拖动滑块|verify you are human/i.test(hint))throw fail('Ολοκλήρωσε την επαλήθευση στη σελίδα πριν από τον εντοπισμό.','VERIFICATION');
     const found=new Set(document.querySelectorAll(PAGE_SELECTOR+',canvas'));
     for(const x of [.3,.5,.7])for(let p=under(innerWidth*x,innerHeight*.5),i=0;p&&i<6;p=p.parentElement,i++)found.add(p);
     const list=[],seen=new Set();
     for(let el of found){
-      if(el.tagName==='CANVAS'&&el.parentElement)el=el.parentElement;
+      if(el.tagName==='CANVAS'&&el.parentElement&&el.parentElement!==document.body&&el.parentElement.offsetHeight<=el.offsetHeight*1.25)el=el.parentElement;
+      if(el.closest?.('aside,nav,footer,[role="complementary"],[role="navigation"],.sidebar,.side-bar,.related,.recommend,.recommendations,.right-box,.doc-recommend,.right_content,[class*="captcha" i],[id*="captcha" i]'))continue;
       if(seen.has(el)||el===document.body||el===document.documentElement||el.closest?.('[data-readercapture]'))continue;seen.add(el);
       const r=box(el.getBoundingClientRect()),c=getComputedStyle(el),ratio=r.width/r.height;
       if(r.width<100||r.height<100||ratio<.2||ratio>3||r.height>30000||c.visibility==='hidden'||c.display==='none')continue;
       if(el.scrollHeight>el.clientHeight+20&&/auto|scroll/.test(c.overflowY))continue;
       const explicit=el.matches(PAGE_SELECTOR),white=/rgb\(25[0-5], 25[0-5], 25[0-5]\)/.test(c.backgroundColor);
-      if(!explicit&&!white&&!el.querySelector('canvas'))continue;
+      const visual=el.tagName==='CANVAS'||!!el.querySelector('canvas');
+      if(!explicit&&!visual&&(!white||r.width<innerWidth*.29||r.x>innerWidth*.63||r.x+r.width<innerWidth*.32))continue;
+      if(!explicit&&r.width<innerWidth*.31&&el.querySelectorAll?.('a').length>4)continue;
       const visible=intersect(r,clipFor(rootFor(el))),area=visible.width*visible.height;
-      list.push({el,rect:r,explicit,score:(explicit?5:0)+(white?1:0)+area/(r.width*Math.min(innerHeight,r.height)||1)*4-Math.abs(r.y+r.height/2-innerHeight/2)/Math.max(innerHeight,r.height)});
+      list.push({el,rect:r,explicit,score:(explicit?5:0)+(white?1:0)+(visual?1:0)-Math.abs(r.x+r.width/2-innerWidth/2)/innerWidth*2+area/(r.width*Math.min(innerHeight,r.height)||1)*4-Math.abs(r.y+r.height/2-innerHeight/2)/Math.max(innerHeight,r.height)});
     }
     return list.sort((a,b)=>b.score-a.score);
   }

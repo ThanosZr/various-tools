@@ -14,7 +14,8 @@ const temp=await mkdtemp(path.join(tmpdir(),'readercapture-test-')),ext=path.joi
 const manifest=JSON.parse(await readFile(path.join(ext,'manifest.json'),'utf8'));manifest.host_permissions=['<all_urls>'];await writeFile(path.join(ext,'manifest.json'),JSON.stringify(manifest));
 let context;const errors=[];
 try{
- context=await chromium.launchPersistentContext(path.join(temp,'profile'),{executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,ignoreDefaultArgs:['--disable-extensions'],viewport:{width:1180,height:760},deviceScaleFactor:1,args:[`--disable-extensions-except=${ext}`,`--load-extension=${ext}`,'--no-sandbox']});
+ context=await chromium.launchPersistentContext(path.join(temp,'profile'),{executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),headless:true,ignoreDefaultArgs:['--disable-extensions'],viewport:{width:1180,height:760},deviceScaleFactor:1,args:['--disable-gpu','--force-color-profile=srgb','--enable-unsafe-extension-debugging',`--load-extension=${ext}`,'--no-sandbox']});
+ if(!context.serviceWorkers().length){const cdp=await context.browser().newBrowserCDPSession();await cdp.send('Extensions.loadUnpacked',{path:ext}).catch(e=>console.log(e.message));}
  const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker',{timeout:30000});const id=new URL(worker.url()).host;
  const viewer=await context.newPage();await viewer.goto(`http://127.0.0.1:${port}/viewer.html`);
  // The painted child is absolute, with no toolbar class/role. Its transparent
@@ -27,7 +28,7 @@ try{
  async function click(id){await panel.evaluate(id=>document.getElementById(id).click(),id);}
  async function fill(id,value){await panel.evaluate(id=>{for(let p=document.getElementById(id).parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;},id);await panel.locator('#'+id).fill(value);}
  async function settled(){await panel.waitForFunction(()=>!document.getElementById('capture').disabled,{}, {timeout:60000});const error=await panel.locator('#errorText').textContent();assert.equal(await panel.locator('#errorDetails').isVisible(),false,error);}
- await fill('wait','100');await click('draw');await settled();
+ await panel.evaluate(()=>document.querySelector('[data-mode="captureMode"]').click());await fill('wait','100');await click('draw');await settled();
  const initial=await viewer.locator('.page').first().boundingBox();await viewer.mouse.move(initial.x,initial.y);await viewer.mouse.down();await viewer.mouse.move(initial.x+initial.width,748);await viewer.waitForTimeout(500);
  assert.ok(await viewer.evaluate(()=>scrollY)>0,'dragging at the edge scrolls');
  let visible=await viewer.locator('.page').first().boundingBox();if(visible.y+visible.height>730){await viewer.mouse.wheel(0,300);await viewer.waitForTimeout(150);visible=await viewer.locator('.page').first().boundingBox();}
