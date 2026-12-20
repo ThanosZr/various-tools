@@ -1,34 +1,42 @@
 # ReaderCapture — Privacy Policy
 
-Effective date: 26 November 2026  
-Applies to ReaderCapture 0.4.1 for Google Chrome.
+Updated 21 December 2026 for ReaderCapture 1.0.0 for Google Chrome. The capture and storage practices below also cover version 0.4.1. PDF source inspection, text extraction, OCR, document search and PDF editing apply to version 1.0.0.
 
 ## Purpose
 
-ReaderCapture is a user-operated document capture tool that turns visible browser content into locally generated images and PDF files. Use it only for content you are authorized to capture.
+ReaderCapture helps you save, organize and export documents you can access in a browser tab or open from your device. Use it only for material you are authorized to save.
 
-## Data handled and use
+## What ReaderCapture processes
 
-When the user activates the extension or connects it to a tab, ReaderCapture accesses that active tab's identifier, window identifier, URL and title and reads the relevant page layout and scrolling information to locate and capture the requested content. Screenshots may contain any information visible on the selected page, including personal or confidential information. The extension also handles images and project files explicitly imported by the user, capture coordinates, page boundaries, document titles, and user preferences. These are used solely for capture, local editing, page assembly, project restoration and export.
+- **Active tab.** When you connect a tab, ReaderCapture uses its tab and window identifiers, URL and title. Depending on the tool you choose, it reads the page layout, scrolling position, document links, visible text, text layers, images, graphics and page boundaries. The capture tool takes screenshots that can include personal or confidential information visible on screen. Preloading scrolls the viewer and may cause the website to load more pages.
+- **PDF discovery.** When you request document analysis or saving with Chrome DevTools open on the document tab, ReaderCapture can inspect that tab’s network log. The log may include sensitive URLs, headers and request details. The extension checks network entries for PDF candidates, reads candidate response bodies including binary responses, and can assemble matching parts of a PDF already received by Chrome. It processes this information locally. It does not send the network log to the developer or replay logged requests to reconstruct a response.
+- **Local files and text.** ReaderCapture processes PDFs, images and collection backups you choose to import. It uses document content for the requested preview, editing, text recognition, assembly and export. OCR uses language models bundled with the extension. It runs on your device.
+- **Exports.** Documents, text, images and backups are saved at your request. Files may contain sensitive text, metadata or images. Cropping a PDF may leave underlying content intact. Review files before sharing them.
 
-Captured pages and scan tiles are stored in the browser's local IndexedDB databases. Preferences and the last scan reference are stored in Chrome's local extension storage; the connected tab metadata is stored in session storage. Output files are generated on the device and downloaded at the user's request.
+## Network activity and sharing
 
-## Sharing and transmission
+ReaderCapture does not upload your screenshots, local files, extracted text, OCR results or network logs to the developer or to a cloud processing service. It does not sell personal data, use advertising or analytics trackers, or require a ReaderCapture account.
 
-ReaderCapture does not transmit captured content, tab metadata, imported documents, or preferences to the developer or third-party services. It does not use analytics, advertising, tracking, remote code or a cloud account. The extension does not sell or share user data. Users control what they capture, export and subsequently share. Chrome itself is subject to Google's own privacy practices.
+- Opening or saving a linked document may request that file from its source server. The site receives the usual browser request, which may include cookies for that site. This is separate from checking responses already available in DevTools.
+- The optional search field may be filled from the document title, heading or identifier. If you click a search button, the field contents are sent in a new tab to the selected provider, Google Scholar, OpenAlex or Google Search. Review the field before searching. You can use the other tools without running a search.
+- Websites, search services and Chrome handle requests and browser data under their own privacy policies.
 
-## Retention and control
+## Storage, retention and control
 
-Local pages, scan records and preferences may persist until removed. Users can delete captured pages and start a new page collection in the extension. To remove all extension-held local data, including retained scan tiles and preferences, uninstall the extension from Chrome. Export any wanted files first. Files already downloaded remain in the user's chosen location until the user deletes them. Local storage is not an encrypted vault; avoid capturing sensitive material on shared or untrusted devices.
+ReaderCapture stores page collections, source information associated with captures, scan records and image tiles in local IndexedDB databases. Preferences, interface and OCR languages, and the last scan reference use local browser storage. The connected tab reference uses Chrome session storage. Temporary document transfers between extension views use local IndexedDB. They are removed on retrieval, and transfers more than an hour old are eligible for cleanup during subsequent transfers.
+
+Network candidates are held in memory during inspection and cleared on a new scan, navigation or when the DevTools context closes. Chrome manages its own network log separately.
+
+You can delete captured pages or start a new collection. Some scan data and settings can remain until you remove the extension. Export files you want to keep before uninstalling. Uninstalling removes the extension’s own local storage. Downloaded files remain in the location you chose until you delete them. Local extension storage is not an encrypted vault. Avoid saving sensitive material on shared or untrusted devices.
 
 ## Chrome permissions
 
-- `activeTab`: temporary access to the tab explicitly selected by the user for capture.
-- `scripting`: injects the packaged local capture script to inspect layout and control scrolling in that tab.
-- `sidePanel`: displays the capture and export interface.
-- `storage`: stores settings and the selected tab reference locally or for the browser session.
-- `downloads`: saves user-requested local PDF, image, archive and project files.
-- `unlimitedStorage`: accommodates large local collections of screenshots and scan tiles.
+- `activeTab` provides temporary access to the tab you select.
+- `scripting` runs packaged scripts in that tab to locate document sources, read accessible page content, measure layout and coordinate scrolling, printing and capture.
+- `sidePanel` displays the controls beside the document.
+- `storage` stores preferences and tab references locally or for the browser session.
+- `downloads` saves the PDF, HTML, image, archive and backup files you request.
+- `unlimitedStorage` accommodates large collections, scan tiles and local document transfers.
 
 ## Limited Use
 
